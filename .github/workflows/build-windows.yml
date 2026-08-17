@@ -1,0 +1,33 @@
+name: Build Windows test artifact
+
+on:
+  push:
+    branches:
+      - claude/ball-rechts-abweichung-7rvr6w
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build (electron-forge make)
+        run: npm run make
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gspro-r10-connect-windows
+          path: out/make/**
+          if-no-files-found: error

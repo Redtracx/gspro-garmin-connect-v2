@@ -11,6 +11,8 @@ class GarminConnect {
         this.client = null;
         this.ballData = {};
         this.clubData = {};
+        this.rawBallData = {};
+        this.rawClubData = {};
         this.clubType = '7Iron';
         this.ipcPort = ipcPort;
         this.gsProConnect = gsProConnect;
@@ -242,6 +244,13 @@ class GarminConnect {
     }
 
     sendTestShot() {
+        this.rawBallData = {
+            BallSpeed: 98.5,
+            SpinAxis: -10.2,
+            TotalSpin: 2350.2,
+            LaunchDirection: 0.0,
+            LaunchAngle: 13.5,
+        };
         this.ballData = {
             ballSpeed: 98.5,
             spinAxis: -10.2,
@@ -254,6 +263,8 @@ class GarminConnect {
     }
 
     setBallData(ballData) {
+        this.rawBallData = ballData;
+
         let spinAxis = Number(ballData.SpinAxis);
         if (spinAxis > 90) {
             spinAxis -= 360;
@@ -276,6 +287,8 @@ class GarminConnect {
     }
 
     setClubData(clubData) {
+        this.rawClubData = clubData;
+
         this.clubData = {
             speed: clubData.ClubHeadSpeed,
             angleofattack: 0.0,
@@ -307,7 +320,9 @@ class GarminConnect {
         if (this.client) {
             this.client.write(SimMessages.get_success_message('SendShot'));
             setTimeout(() => {
-                this.client.write(SimMessages.get_shot_complete_message());
+                this.client.write(
+                    SimMessages.get_shot_complete_message(this.rawBallData, this.rawClubData)
+                );
             }, 300);
             setTimeout(() => {
                 this.client.write(SimMessages.get_sim_command('Disarm'));
